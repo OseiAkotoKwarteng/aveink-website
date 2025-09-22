@@ -1,0 +1,19 @@
+<!doctype html><html lang="en"><head>
+  <%- include('../partials/head') %><title>Set new password • AveInk</title>
+</head><body>
+  <%- include('../partials/header') %>
+  <main class="container" style="padding:2rem 0">
+    <div class="panel">
+      <h2>Set a new password</h2>
+      <% if (errors.length) { %><p class="muted"><%= errors[0].msg %></p><% } %>
+      <form method="post" action="/auth/reset">
+        <input type="hidden" name="_csrf" value="<%= csrfToken %>">
+        <div><input class="input" name="password" type="password" placeholder="New password (8+ chars)" required></div>
+        <div class="hero-actions">
+          <button class="btn btn-primary" type="submit">Update password</button>
+        </div>
+      </form>
+    </div>
+  </main>
+  <%- include('../partials/footer') %>
+</body></html>

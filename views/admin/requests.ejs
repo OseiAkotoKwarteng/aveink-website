@@ -1,0 +1,265 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <%- include('../partials/head') %>
+    <style>
+      /* Row hover: turn white */
+      table.requests-table tbody tr:hover { background:#ffffff; }
+
+      /* White date pickers */
+      input[type="date"] {
+        background:#ffffff; color:#0f172a; border:1px solid #cbd5e1;
+        padding:.5rem .6rem; border-radius:.5rem;
+      }
+
+    /* Toast popup */
+  .toast {
+    position: fixed;
+    top: 1rem;
+    right: 1rem;
+    padding: .75rem 1rem;
+    border-radius: .6rem;
+    color: #fff;
+    box-shadow: 0 10px 25px rgba(0,0,0,.35);
+    opacity: 0;
+    transform: translateY(-8px);
+    pointer-events: none;
+    transition: opacity .25s ease, transform .25s ease;
+    z-index: 9999;
+    font-weight: 600;
+  }
+  .toast.show {
+    opacity: 1;
+    transform: translateY(0);
+  }
+  .toast.toast--success { background: #16a34a; } /* green */
+  .toast.toast--error   { background: #b91c1c; } /* red */
+    </style>
+  </head>
+  <body>
+    <%- include('../partials/header') %>
+
+    <main class="container" style="padding:2rem 0">
+      <!-- Top bar -->
+      <div class="hero-actions" style="display:flex; justify-content:flex-end; gap:.5rem;">
+        <a href="/admin" class="btn btn-primary">Home</a>
+        <form method="post" action="/admin/logout" style="margin:0">
+          <input type="hidden" name="_csrf" value="<%= csrfToken %>">
+          <button class="btn btn-secondary" type="submit">Log out</button>
+        </form>
+      </div>
+
+      <section class="panel" style="margin-top:1rem">
+        <h2 class="section-title">Requests</h2>
+        <p class="muted">Send document/info requests to clients, upload files to their portal, or ask questions.</p>
+      </section>
+
+      <!-- Toast popup -->
+<div id="toast" class="toast" role="status" aria-live="polite" aria-atomic="true"></div>
+
+      <!-- Create + Upload -->
+      <section class="grid grid-2" style="gap:1rem">
+        <!-- Create Request (no behavior yet) -->
+<article class="card" style="border:1px solid #334155;">
+  <div class="icon" aria-hidden="true">📝</div>
+  <h3>Create Request</h3>
+  <p class="muted">Ask for a document, request information, or send a question.</p>
+
+  <% if (typeof flash !== 'undefined' && flash) { %>
+    <div class="notice <%= flash.type === 'error' ? 'error' : 'success' %>" style="margin:.5rem 0;">
+      <%= flash.msg %>
+    </div>
+  <% } %>
+
+  <form method="post" action="/admin/requests" novalidate>
+    <input type="hidden" name="_csrf" value="<%= csrfToken %>">
+
+    <label>Client</label>
+    <select class="input" name="client_assessment_id" required>
+      <option value="">— Select a client —</option>
+      <% (paidClients || []).forEach(c => { %>
+        <option value="<%= c.assessment_id %>">
+          <%= c.full_name || 'Unnamed' %>
+          <% if (c.email) { %> — <%= c.email %><% } %>
+          — <%= c.created_at %>
+        </option>
+      <% }) %>
+    </select>
+
+    <label style="margin-top:.75rem;">Type</label>
+    <div class="hero-actions" style="gap:1rem; margin:.5rem 0">
+      <label class="tag"><input type="radio" name="type" value="document" checked> Document</label>
+      <label class="tag"><input type="radio" name="type" value="info"> Info</label>
+      <label class="tag"><input type="radio" name="type" value="question"> Question</label>
+    </div>
+
+    <label>Title</label>
+    <input class="input" type="text" name="title" placeholder="e.g., Passport biodata page" required>
+
+    <label>Description / Message</label>
+    <textarea class="input" name="message" rows="4" placeholder="Brief details the client will see"></textarea>
+
+    <hr style="border-color:#334155; opacity:.4; margin:.75rem 0">
+    <p class="muted" style="margin:.25rem 0">Document request options (optional)</p>
+
+    <label>Allowed file types</label>
+    <div class="hero-actions" style="flex-wrap:wrap; gap:.5rem">
+      <label class="tag"><input type="checkbox" name="allowed_types[]" value="pdf" checked> PDF</label>
+      <label class="tag"><input type="checkbox" name="allowed_types[]" value="jpg" checked> JPG</label>
+      <label class="tag"><input type="checkbox" name="allowed_types[]" value="jpeg"> JPEG</label>
+      <label class="tag"><input type="checkbox" name="allowed_types[]" value="png" checked> PNG</label>
+      <label class="tag"><input type="checkbox" name="allowed_types[]" value="doc"> DOC</label>
+      <label class="tag"><input type="checkbox" name="allowed_types[]" value="docx"> DOCX</label>
+    </div>
+
+    <div class="grid grid-2" style="gap:.6rem; margin-top:.5rem">
+      <div>
+        <label>Due date (optional)</label>
+        <input class="input" type="date" name="due_date">
+      </div>
+      <div>
+        <label>Make upload required?</label>
+        <select class="input" name="required">
+          <option value="1" selected>Yes</option>
+          <option value="0">No</option>
+        </select>
+      </div>
+    </div>
+
+    <div class="hero-actions" style="margin-top:1rem">
+      <button class="btn btn-primary" type="submit">Send Request</button>
+    </div>
+  </form>
+</article>
+
+
+
+        <!-- Upload to Client Portal -->
+<article class="card" style="border:1px solid #334155;">
+  <div class="icon" aria-hidden="true">📤</div>
+  <h3>Upload to Client Portal</h3>
+  <p class="muted">Push a document straight into the client’s portal.</p>
+
+  <form method="post" action="/admin/upload-to-portal" enctype="multipart/form-data" novalidate>
+    <input type="hidden" name="_csrf" value="<%= csrfToken %>">
+
+    <label>Client</label>
+    <select class="input" name="client_assessment_id" required>
+      <option value="">— Select a client —</option>
+      <% (paidClients || []).forEach(c => { %>
+        <option value="<%= c.assessment_id %>">
+          <%= c.full_name || 'Unnamed' %>
+          <% if (c.email) { %> — <%= c.email %><% } %>
+          — <%= c.created_at %>
+        </option>
+      <% }) %>
+    </select>
+
+    <label>Title</label>
+    <input class="input" type="text" name="title" placeholder="e.g., Completed Assessment PDF" required>
+
+    <label>Choose file</label>
+    <input class="input" type="file" name="file" accept=".pdf,.jpg,.jpeg,.png,.doc,.docx" required>
+
+    <label>Notes (optional)</label>
+    <textarea class="input" name="notes" rows="3" placeholder="What is this document about?"></textarea>
+
+    <div>
+      <label>Upload to</label>
+      <select class="input" name="upload_to">
+        <option value="">General</option>
+        <option value="assessment">Assessment</option>
+        <option value="agreement">Agreement</option>
+      </select>
+    </div>
+
+    <div class="hero-actions" style="margin-top:1rem">
+      <button class="btn btn-primary" type="submit">Upload</button>
+    </div>
+  </form>
+</article>
+
+
+<!-- Request Payment from Client -->
+<article class="card" style="border:1px solid #334155;">
+  <div class="icon" aria-hidden="true">📤</div>
+  <h3>Request a Payment</h3>
+  <p class="muted">Push a payment request into the client’s portal.</p>
+
+  <form method="post" action="/admin/payment_request" enctype="multipart/form-data" novalidate>
+    <input type="hidden" name="_csrf" value="<%= csrfToken %>">
+
+    <label>Client</label>
+    <select class="input" name="client_assessment_id" required>
+      <option value="">— Select a client —</option>
+      <% (paidClients || []).forEach(c => { %>
+        <option value="<%= c.assessment_id %>">
+          <%= c.full_name || 'Unnamed' %>
+          <% if (c.email) { %> — <%= c.email %><% } %>
+          — <%= c.created_at %>
+        </option>
+      <% }) %>
+    </select>
+
+    <label>Payment Link</label>
+    <input class="input" type="text" name="payment_link" placeholder="Paste payment link" required>
+
+    <label>Notes (optional)</label>
+    <textarea class="input" name="payment_notes" rows="3" placeholder="What is this payment about?"></textarea>
+
+    <div class="hero-actions" style="margin-top:1rem">
+      <button class="btn btn-primary" type="submit">Request</button>
+    </div>
+  </form>
+</article>
+
+      </section>
+    </main>
+
+    <%- include('../partials/whatsapp') %>
+    <%- include('../partials/footer') %>
+
+    <script>
+  (function () {
+    const params = new URLSearchParams(window.location.search);
+    let msg = null, type = 'success';
+
+    if (params.get('saved') === '1') {
+      msg = 'Request sent to the client.';
+      type = 'success';
+    } else if (params.has('error')) {
+      type = 'error';
+      switch (params.get('error')) {
+        case 'select_client': msg = 'Please select a client.'; break;
+        case 'not_found':     msg = 'Paid client not found.'; break;
+        default:              msg = 'Could not send request. Please try again.'; break;
+      }
+    }
+
+    if (msg) {
+      const el = document.getElementById('toast');
+      el.textContent = msg;
+      el.className = 'toast toast--' + type + ' show';
+
+      // auto-hide after 3.5s
+      setTimeout(() => el.classList.remove('show'), 3500);
+
+      // clean the URL so it doesn't re-show on refresh
+      params.delete('saved');
+      params.delete('error');
+      const qs = params.toString();
+      const clean = window.location.pathname + (qs ? '?' + qs : '');
+      window.history.replaceState(null, '', clean);
+    }
+  })();
+</script>
+  </body>
+</html>
+
+
+
+
+
+
+
+

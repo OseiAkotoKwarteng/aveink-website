@@ -1,0 +1,76 @@
+<!doctype html><html lang="en"><head>
+  <%- include('../partials/head') %><title>Register • AveInk</title>
+</head><body>
+  <%- include('../partials/header') %>
+  <main class="container" style="padding:2rem 0">
+
+    <% const dupEmail = errors && errors.some(e => (e.msg || '').toLowerCase().includes('email already registered')); %>
+
+<!-- Duplicate Email Modal -->
+<div class="modal-backdrop <%= dupEmail ? 'show' : '' %>" id="dupEmailModal" aria-hidden="<%= dupEmail ? 'false' : 'true' %>">
+  <div class="modal" role="dialog" aria-modal="true" aria-labelledby="dupEmailTitle">
+    <div class="modal-header">
+      <h3 class="modal-title" id="dupEmailTitle">Email already registered</h3>
+      <button type="button" class="modal-close" data-close aria-label="Close">&times;</button>
+    </div>
+    <div class="modal-body">
+      <p>This email is already associated with an account.</p>
+      <div class="modal-actions">
+        <a href="/auth/login?registered=1" class="btn btn-primary">Go to Login</a>
+        <a href="/auth/forgot" class="btn btn-secondary">Forgot password?</a>
+        <a href="/auth/register" class="btn btn-secondary">Use a different email?</a>
+      </div>
+    </div>
+  </div>
+</div>
+
+
+    <div class="panel">
+      <h2>Register</h2>
+      <% if (errors.length && !dupEmail) { %>
+        <p class="muted"><%= errors[0].msg %></p>
+        <% } %>
+
+      <form method="post" action="/auth/register">
+        <input type="hidden" name="_csrf" value="<%= csrfToken %>">
+        <div><input class="input" name="full_name" placeholder="Full name" value="<%= values.full_name||'' %>" required></div>
+        <div><input class="input" name="email" type="email" placeholder="Email" value="<%= values.email||'' %>" required></div>
+        <div><input class="input" name="password" type="password" placeholder="Password (8+ chars)" required></div>
+
+        <p class="muted" style="margin:.6rem 0">Choose 3 security questions & answers</p>
+        <div class="grid grid-3">
+          <div>
+            <select class="input" name="q1" required>
+              <% questions.forEach(q=>{ %>
+                <option value="<%= q.id %>" <%= (values.q1==q.id)?'selected':'' %>><%= q.question %></option>
+              <% }) %>
+            </select>
+            <input class="input" name="a1" placeholder="Your answer" required>
+          </div>
+          <div>
+            <select class="input" name="q2" required>
+              <% questions.forEach(q=>{ %>
+                <option value="<%= q.id %>" <%= (values.q2==q.id)?'selected':'' %>><%= q.question %></option>
+              <% }) %>
+            </select>
+            <input class="input" name="a2" placeholder="Your answer" required>
+          </div>
+          <div>
+            <select class="input" name="q3" required>
+              <% questions.forEach(q=>{ %>
+                <option value="<%= q.id %>" <%= (values.q3==q.id)?'selected':'' %>><%= q.question %></option>
+              <% }) %>
+            </select>
+            <input class="input" name="a3" placeholder="Your answer" required>
+          </div>
+        </div>
+
+        <div class="hero-actions">
+          <button class="btn btn-primary" type="submit">Create account</button>
+          <a class="btn btn-secondary" href="/auth/login">I have an account</a>
+        </div>
+      </form>
+    </div>
+  </main>
+  <%- include('../partials/footer') %>
+</body></html>

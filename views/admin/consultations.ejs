@@ -1,0 +1,106 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <%- include('../partials/head') %>
+    <title>Admin • Consultations</title>
+    <style>
+      /* Table + hover effect (turn text white on hover) */
+      table.table { width: 100%; border-collapse: collapse; }
+      table.table th, table.table td {
+        text-align: left;
+        padding: .5rem;
+        border-bottom: 1px solid #334155;
+      }
+      table.table tbody tr:hover {
+        background: #111827;  /* dark row bg */
+        color: #ffffff;       /* text to white */
+      }
+      table.table tbody tr:hover td { color: #ffffff; }
+
+      /* Filter bar styling */
+      .filter-bar {
+        display: flex;
+        gap: .5rem;
+        align-items: end;
+        flex-wrap: wrap;
+        margin-top: .75rem;
+      }
+      .filter-bar .field { display: flex; flex-direction: column; gap: .25rem; }
+      .filter-bar input[type="date"] {
+        padding: .4rem .6rem;
+        border: 1px solid #334155;
+        background: #0b1220;
+        color: #e2e8f0;
+        border-radius: .5rem;
+      }
+    </style>
+  </head>
+  <body>
+    <%- include('../partials/header') %>
+
+    <main class="container" style="padding:2.5rem 0">
+      <div class="hero-actions" style="display:flex; justify-content:flex-end; gap:.5rem;">
+        <a href="/admin" class="btn btn-primary">Home</a>
+        <!-- If you prefer the client portal as home, use href="/client" instead -->
+        <form method="post" action="/auth/logout" style="margin:0">
+            <input type="hidden" name="_csrf" value="<%= csrfToken %>">
+            <button type="submit" class="btn btn-secondary">Log out</button>
+        </form>
+        </div>
+
+
+      <!-- Date filter -->
+      <form method="get" class="filter-bar">
+        <div class="field">
+          <label for="from">From</label>
+          <input id="from" type="date" name="from" value="<%= (filters && filters.from) || '' %>">
+        </div>
+        <div class="field">
+          <label for="to">To</label>
+          <input id="to" type="date" name="to" value="<%= (filters && filters.to) || '' %>">
+        </div>
+        <button class="btn btn-primary" type="submit">Filter</button>
+        <% if (filters && (filters.from || filters.to)) { %>
+          <a class="btn btn-secondary" href="/admin/consultations">Clear</a>
+        <% } %>
+      </form>
+
+      <% if (!rows || rows.length === 0) { %>
+        <p class="muted" style="margin-top:1rem">No consultations found.</p>
+      <% } else { %>
+        <div style="overflow:auto; margin-top:1rem;">
+          <table class="table">
+            <thead>
+              <tr>
+                <th>ID</th>
+                <th>Created</th>
+                <th>Full Name</th>
+                <th>Email</th>
+                <th>WhatsApp</th>
+                <th>Service</th>
+                <th>Goal</th>
+              </tr>
+            </thead>
+            <tbody>
+              <% rows.forEach(r => { %>
+                <tr>
+                  <td><%= r.id %></td>
+                  <td><%= r.created_at %></td>
+                  <td><%= r.full_name %></td>
+                  <td><%= r.email %></td>
+                  <td><%= r.whatsapp %></td>
+                  <td><%= r.service %></td>
+                  <td><%= r.goal || '' %></td>
+                </tr>
+              <% }) %>
+            </tbody>
+          </table>
+        </div>
+      <% } %>
+    </main>
+
+    <%- include('../partials/whatsapp') %>
+    <%- include('../partials/footer') %>
+    <script src="/js/main.js"></script>
+  </body>
+</html>

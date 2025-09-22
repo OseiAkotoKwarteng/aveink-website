@@ -1,0 +1,18 @@
+# dependencies
+node_modules/
+
+# env & logs
+.env
+*.log
+
+# local data
+uploads/
+sessions/
+*.db
+*.sqlite*
+*.DS_Store
+Thumbs.db
+
+# build artifacts (if you ever have them)
+dist/
+coverage/

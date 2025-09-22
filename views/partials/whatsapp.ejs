@@ -1,0 +1,30 @@
+<!-- WhatsApp Floating Button with Label -->
+<a href="https://wa.me/233303958015" target="_blank" class="whatsapp-btn" aria-label="Chat on WhatsApp">
+  <div class="whatsapp-icon">
+    <img src="https://upload.wikimedia.org/wikipedia/commons/6/6b/WhatsApp.svg" alt="WhatsApp" />
+  </div>
+  <span class="whatsapp-label">Talk to us now</span>
+</a>
+
+<!-- Newsletter + WhatsApp Modal -->
+<div class="modal-backdrop" id="nw-modal" aria-hidden="true">
+  <div class="modal" role="dialog" aria-modal="true" aria-labelledby="nw-title">
+    <div class="modal-header">
+      <h3 class="modal-title" id="nw-title">Stay in the loop</h3>
+      <button class="modal-close" id="nw-close" aria-label="Close">✕</button>
+    </div>
+    <div class="modal-body">
+      <p>Subscribe to our newsletter for migration & work / study-abroad tips, and join our WhatsApp channel for updates.</p>
+      <form id="nw-form">
+        <input class="input" type="email" id="nw-email" placeholder="Your email address" required>
+        <hr>
+        <div class="modal-actions">
+          <button type="submit" class="btn btn-primary">Subscribe</button>
+          <a id="nw-wa" class="btn btn-secondary" target="_blank"
+             href="https://whatsapp.com/channel/0029VaIx9Qr2f3EQdIZfPV1R">Join WhatsApp Channel</a>
+        </div>
+      </form>
+      <small style="color:#fff">We respect your privacy. Unsubscribe anytime.</small>
+    </div>
+  </div>
+</div>

@@ -1,0 +1,339 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <%- include('../partials/head') %>
+    <style>
+      .toast {
+        position: fixed; top: 1rem; right: 1rem;
+        padding: .75rem 1rem; border-radius: .6rem; color: #fff;
+        box-shadow: 0 10px 25px rgba(0,0,0,.35);
+        opacity: 0; transform: translateY(-8px);
+        pointer-events: none; transition: opacity .25s ease, transform .25s ease;
+        z-index: 9999; font-weight: 600;
+      }
+      .toast.show { opacity: 1; transform: translateY(0); }
+      .toast--success { background:#16a34a; }
+      .toast--error   { background:#b91c1c; }
+      input[type="date"]{ background:#ffffff; color:#0f172a; border:1px solid #cbd5e1; padding:.5rem .6rem; border-radius:.5rem; }
+      .tag { background:#0b1220; color:#e2e8f0; border:1px solid #334155; padding:.35rem .55rem; border-radius:.6rem; display:inline-flex; gap:.4rem; align-items:center; }
+    </style>
+  </head>
+  <body>
+    <%- include('../partials/header') %>
+
+    <main class="container" style="padding:2rem 0">
+      <div class="hero-actions" style="display:flex; justify-content:flex-end; gap:.5rem;">
+        <a href="/portal" class="btn btn-primary">Home</a>
+        <!-- If you prefer the client portal as home, use href="/client" instead -->
+        <form method="post" action="/auth/logout" style="margin:0">
+            <input type="hidden" name="_csrf" value="<%= csrfToken %>">
+            <button type="submit" class="btn btn-secondary">Log out</button>
+        </form>
+        </div>
+
+      <section class="panel" style="margin-top:1rem">
+        <h2 class="section-title">Profile</h2>
+        <p class="muted">Update your information. Changes are saved to your assessment record.</p>
+      </section>
+
+      <!-- Toast -->
+      <div id="toast" class="toast" role="status" aria-live="polite" aria-atomic="true"></div>
+
+      <section class="panel" style="margin-top:1rem">
+        <form method="post" action="/portal/profile" novalidate>
+          <input type="hidden" name="_csrf" value="<%= csrfToken %>">
+
+          <!-- 1) Personal -->
+          <h3>Personal</h3>
+          <div class="grid grid-2" style="gap:1rem">
+            <div>
+              <label>Full name</label>
+              <input class="input" name="full_name" type="text" value="<%= (r && r.full_name) || '' %>">
+            </div>
+            <div>
+              <label>Date of birth</label>
+              <input class="input" name="dob" type="date" value="<%= (r && r.dob) || '' %>">
+            </div>
+            <div>
+              <label>Gender</label>
+              <div class="hero-actions" style="gap:.6rem">
+                <% ['Male','Female','Other'].forEach(g => { %>
+                  <label class="tag">
+                    <input type="radio" name="gender" value="<%= g %>" <%= (r && r.gender===g) ? 'checked' : '' %> > <%= g %>
+                  </label>
+                <% }) %>
+              </div>
+            </div>
+            <div>
+              <label>Marital status</label>
+              <select class="input" name="marital_status">
+                <% const ms = (r && r.marital_status) || ''; %>
+                <option value="" hidden>Select…</option>
+                <option <%= ms==='Single'?'selected':'' %>>Single</option>
+                <option <%= ms==='Married'?'selected':'' %>>Married</option>
+                <option <%= ms==='Separated'?'selected':'' %>>Separated</option>
+                <option <%= ms==='Divorced'?'selected':'' %>>Divorced</option>
+                <option <%= ms==='Widowed'?'selected':'' %>>Widowed</option>
+              </select>
+            </div>
+            <div>
+              <label>Dependents</label>
+              <input class="input" name="dependents" type="number" min="0" step="1" value="<%= (r && typeof r.dependents==='number') ? r.dependents : '' %>">
+            </div>
+            <div>
+              <label>City</label>
+              <input class="input" name="city" type="text" value="<%= (r && r.city) || '' %>">
+            </div>
+            <div style="grid-column:1/-1">
+              <label>Address</label>
+              <textarea class="input" name="address" rows="3"><%= (r && r.address) || '' %></textarea>
+            </div>
+          </div>
+
+          <hr style="border-color:#ffffff; margin:1rem 0">
+
+          <!-- 2) Contact -->
+          <h3>Contact</h3>
+          <div class="grid grid-2" style="gap:1rem">
+            <div>
+              <label>WhatsApp</label>
+              <input class="input" name="whatsapp" type="tel" value="<%= (r && r.whatsapp) || '' %>">
+            </div>
+            <div>
+              <label>Phone</label>
+              <input class="input" name="phone" type="tel" value="<%= (r && r.phone) || '' %>">
+            </div>
+          </div>
+
+          <hr style="border-color:#ffffff; margin:1rem 0">
+
+          <!-- 3) Education -->
+          <h3>Education</h3>
+          <div class="grid grid-2" style="gap:1rem">
+            <div>
+              <label>Highest level</label>
+              <% const ed = (r && r.education_level) || ''; %>
+              <select class="input" name="education_level">
+                <option value="" hidden>Select…</option>
+                <option <%= ed==="High School"?'selected':'' %>>High School</option>
+                <option <%= ed==="Diploma"?'selected':'' %>>Diploma</option>
+                <option <%= ed==="Bachelor's"?'selected':'' %>>Bachelor's</option>
+                <option <%= ed==="Master's"?'selected':'' %>>Master's</option>
+                <option <%= ed==="PhD"?'selected':'' %>>PhD</option>
+                <option <%= ed==="Other"?'selected':'' %>>Other</option>
+              </select>
+            </div>
+            <div>
+              <label>Field of study</label>
+              <input class="input" name="field_of_study" type="text" value="<%= (r && r.field_of_study) || '' %>">
+            </div>
+            <div>
+              <label>Graduation year</label>
+              <input class="input" name="graduation_year" type="number" min="1950" max="2100" value="<%= (r && r.graduation_year) || '' %>">
+            </div>
+            <div>
+              <label>Institution</label>
+              <input class="input" name="institution" type="text" value="<%= (r && r.institution) || '' %>">
+            </div>
+            <div>
+              <label>Institution country</label>
+              <input class="input" name="institution_country" type="text" value="<%= (r && r.institution_country) || '' %>">
+            </div>
+          </div>
+
+          <hr style="border-color:#ffffff; margin:1rem 0">
+
+          <!-- 4) Employment -->
+          <h3>Employment</h3>
+          <div class="grid grid-2" style="gap:1rem">
+            <div>
+              <label>Job title</label>
+              <input class="input" name="job_title" type="text" value="<%= (r && r.job_title) || '' %>">
+            </div>
+            <div>
+              <label>Total years experience</label>
+              <input class="input" name="years_experience" type="number" min="0" step="0.5" value="<%= (r && r.years_experience) || '' %>">
+            </div>
+            <div>
+              <label>Industry</label>
+              <input class="input" name="industry" type="text" value="<%= (r && r.industry) || '' %>">
+            </div>
+            <div style="grid-column:1/-1">
+              <label>Which of these industries apply?</label>
+              <div class="hero-actions" style="flex-wrap:wrap; gap:.5rem">
+                <% const industryOpts = ['Healthcare','IT','Engineering','Education','Finance','Hospitality','Construction','Agriculture','Logistics','Oil & Gas','Other']; %>
+                <% industryOpts.forEach(ind => { %>
+                  <label class="tag">
+                    <input type="checkbox" name="industries[]" value="<%= ind %>" <%= (industries.includes(ind) ? 'checked' : '') %> > <%= ind %>
+                  </label>
+                <% }) %>
+              </div>
+            </div>
+            <div>
+              <label>Do you have a valid job offer abroad?</label>
+              <div class="hero-actions" style="gap:.6rem">
+                <label class="tag"><input type="radio" name="job_offer_abroad" value="Yes" <%= (r && r.job_offer_abroad==='Yes')?'checked':'' %> > Yes</label>
+                <label class="tag"><input type="radio" name="job_offer_abroad" value="No"  <%= (r && r.job_offer_abroad==='No')?'checked':'' %> > No</label>
+              </div>
+            </div>
+          </div>
+
+          <hr style="border-color:#ffffff; margin:1rem 0">
+
+          <!-- 5) Language tests -->
+          <h3>Language tests</h3>
+          <div class="grid grid-3" style="gap:1rem">
+            <div>
+              <label>English test?</label>
+              <div class="hero-actions" style="gap:.6rem">
+                <label class="tag"><input type="radio" name="english_test" value="Yes" <%= (r && r.english_test==='Yes')?'checked':'' %> > Yes</label>
+                <label class="tag"><input type="radio" name="english_test" value="No"  <%= (r && r.english_test==='No')?'checked':'' %> > No</label>
+              </div>
+            </div>
+            <div>
+              <label>German test?</label>
+              <div class="hero-actions" style="gap:.6rem">
+                <label class="tag"><input type="radio" name="german_test" value="Yes" <%= (r && r.german_test==='Yes')?'checked':'' %> > Yes</label>
+                <label class="tag"><input type="radio" name="german_test" value="No"  <%= (r && r.german_test==='No')?'checked':'' %> > No</label>
+              </div>
+            </div>
+            <div>
+              <label>French test?</label>
+              <div class="hero-actions" style="gap:.6rem">
+                <label class="tag"><input type="radio" name="french_test" value="Yes" <%= (r && r.french_test==='Yes')?'checked':'' %> > Yes</label>
+                <label class="tag"><input type="radio" name="french_test" value="No"  <%= (r && r.french_test==='No')?'checked':'' %> > No</label>
+              </div>
+            </div>
+          </div>
+
+          <hr style="border-color:#ffffff; margin:1rem 0">
+
+          <!-- 6) Visa / travel / relatives -->
+          <h3>Visa, travel & relatives</h3>
+          <div class="grid grid-2" style="gap:1rem">
+            <div>
+              <label>Applied for a visa before?</label>
+              <div class="hero-actions" style="gap:.6rem">
+                <label class="tag"><input type="radio" name="applied_visa_before" value="Yes" <%= (r && r.applied_visa_before==='Yes')?'checked':'' %> > Yes</label>
+                <label class="tag"><input type="radio" name="applied_visa_before" value="No"  <%= (r && r.applied_visa_before==='No')?'checked':'' %> > No</label>
+              </div>
+            </div>
+            <div>
+              <label>Ever been refused a visa?</label>
+              <div class="hero-actions" style="gap:.6rem">
+                <label class="tag"><input type="radio" name="visa_refused" value="Yes" <%= (r && r.visa_refused==='Yes')?'checked':'' %> > Yes</label>
+                <label class="tag"><input type="radio" name="visa_refused" value="No"  <%= (r && r.visa_refused==='No')?'checked':'' %> > No</label>
+              </div>
+            </div>
+            <div>
+              <label>Relatives abroad?</label>
+              <div class="hero-actions" style="gap:.6rem">
+                <label class="tag"><input type="radio" name="relatives_abroad" value="Yes" <%= (r && r.relatives_abroad==='Yes')?'checked':'' %> > Yes</label>
+                <label class="tag"><input type="radio" name="relatives_abroad" value="No"  <%= (r && r.relatives_abroad==='No')?'checked':'' %> > No</label>
+              </div>
+            </div>
+            <div>
+              <label>Studied or worked abroad?</label>
+              <div class="hero-actions" style="gap:.6rem">
+                <label class="tag"><input type="radio" name="studied_or_worked_abroad" value="Yes" <%= (r && r.studied_or_worked_abroad==='Yes')?'checked':'' %> > Yes</label>
+                <label class="tag"><input type="radio" name="studied_or_worked_abroad" value="No"  <%= (r && r.studied_or_worked_abroad==='No')?'checked':'' %> > No</label>
+              </div>
+            </div>
+            <div>
+              <label>Traveled outside Ghana?</label>
+              <div class="hero-actions" style="gap:.6rem">
+                <label class="tag"><input type="radio" name="traveled_outside_ghana" value="Yes" <%= (r && r.traveled_outside_ghana==='Yes')?'checked':'' %> > Yes</label>
+                <label class="tag"><input type="radio" name="traveled_outside_ghana" value="No"  <%= (r && r.traveled_outside_ghana==='No')?'checked':'' %> > No</label>
+              </div>
+            </div>
+            <div></div>
+            <div>
+              <label>Travel purpose</label>
+              <input class="input" name="travel_purpose" type="text" value="<%= (r && r.travel_purpose) || '' %>">
+            </div>
+            <div>
+              <label>Travel duration</label>
+              <input class="input" name="travel_duration" type="text" value="<%= (r && r.travel_duration) || '' %>">
+            </div>
+            <div>
+              <label>Travel year</label>
+              <input class="input" name="travel_year" type="number" min="1950" max="2100" value="<%= (r && r.travel_year) || '' %>">
+            </div>
+          </div>
+
+          <hr style="border-color:#ffffff; margin:1rem 0">
+
+          <!-- 7) Financials -->
+          <h3>Financials</h3>
+          <div class="grid grid-2" style="gap:1rem">
+            <div>
+              <label>Own assets/investments?</label>
+              <div class="hero-actions" style="gap:.6rem">
+                <label class="tag"><input type="radio" name="own_assets" value="Yes" <%= (r && r.own_assets==='Yes')?'checked':'' %> > Yes</label>
+                <label class="tag"><input type="radio" name="own_assets" value="No"  <%= (r && r.own_assets==='No')?'checked':'' %> > No</label>
+              </div>
+            </div>
+            <div>
+              <label>Prepared to show proof of funds?</label>
+              <div class="hero-actions" style="gap:.6rem">
+                <label class="tag"><input type="radio" name="proof_of_funds" value="Yes" <%= (r && r.proof_of_funds==='Yes')?'checked':'' %> > Yes</label>
+                <label class="tag"><input type="radio" name="proof_of_funds" value="No"  <%= (r && r.proof_of_funds==='No')?'checked':'' %> > No</label>
+              </div>
+            </div>
+          </div>
+
+          <hr style="border-color:#ffffff; margin:1rem 0">
+
+          <!-- 8) Services of interest -->
+          <h3>Services of interest</h3>
+          <div class="hero-actions" style="flex-wrap:wrap; gap:.5rem">
+            <% const serviceOpts = [
+              ['Migration & Residency','migration_residency'],
+              ['Work Abroad','work_abroad'],
+              ['Study Abroad','study_abroad'],
+              ['Travel & Tourism','travel_tourism'],
+              ['Supporting Services','supporting_services']
+            ]; %>
+            <% serviceOpts.forEach(([label, val]) => { %>
+              <label class="tag">
+                <input type="checkbox" name="services[]" value="<%= val %>" <%= (services.includes(val)?'checked':'') %> > <%= label %>
+              </label>
+            <% }) %>
+          </div>
+
+          <div class="hero-actions" style="margin-top:1rem">
+            <button class="btn btn-primary" type="submit">Save Profile</button>
+            <a class="btn btn-secondary" href="/portal">Cancel</a>
+          </div>
+        </form>
+      </section>
+    </main>
+
+    <%- include('../partials/whatsapp') %>
+    <%- include('../partials/footer') %>
+
+    <script>
+      (function () {
+        const params = new URLSearchParams(window.location.search);
+        let msg = null, type = 'success';
+        if (params.get('saved') === '1') {
+          msg = 'Profile saved.';
+          type = 'success';
+        } else if (params.has('error')) {
+          msg = 'Could not save profile. Please try again.';
+          type = 'error';
+        }
+        if (msg) {
+          const el = document.getElementById('toast');
+          el.textContent = msg;
+          el.className = 'toast toast--' + type + ' show';
+          setTimeout(() => el.classList.remove('show'), 3500);
+          params.delete('saved'); params.delete('error');
+          const qs = params.toString();
+          const clean = window.location.pathname + (qs ? '?' + qs : '');
+          window.history.replaceState(null, '', clean);
+        }
+      })();
+    </script>
+  </body>
+</html>

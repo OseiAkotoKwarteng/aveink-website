@@ -1,0 +1,54 @@
+ <!-- Process -->
+  <section id="process">
+    <div class="container">
+      <h2 class="section-title">How it works</h2>
+      <div class="steps" style="margin-top:1rem">
+        <div class="step"><div class="num">1 · Discover</div><strong>Free consult</strong><br><span class="muted">Assess goals, eligibility, and timelines.</span></div>
+        <div class="step"><div class="num">2 · Plan</div><strong>Personal roadmap</strong><br><span class="muted">Checklist, costs, and milestones.</span></div>
+        <div class="step"><div class="num">3 · Apply</div><strong>Documents + filing</strong><br><span class="muted">We prepare, review, and submit.</span></div>
+        <div class="step"><div class="num">4 · Fly</div><strong>Departure ready</strong><br><span class="muted">Tickets, housing, and landing support.</span></div>
+      </div>
+    </div>
+  </section>
+
+  <section id="countries" class="countries-section" aria-labelledby="countries-heading">
+  <h2 id="countries-heading">Countries we serve</h2>
+
+  <!-- TIP: edit this array to add/remove countries -->
+  <% const countries = [
+    { name: 'Canada',        flag: '🇨🇦', slug: 'canada' },
+    { name: 'United Kingdom',flag: '🇬🇧', slug: 'united-kingdom' },
+    { name: 'United States', flag: '🇺🇸', slug: 'united-states' },
+    { name: 'Australia',     flag: '🇦🇺', slug: 'australia' },
+    { name: 'New Zealand',   flag: '🇳🇿', slug: 'new-zealand' },
+    { name: 'Germany',       flag: '🇩🇪', slug: 'germany' },
+    { name: 'Netherlands',   flag: '🇳🇱', slug: 'netherlands' },
+    { name: 'Ireland',       flag: '🇮🇪', slug: 'ireland' },
+    { name: 'France',        flag: '🇫🇷', slug: 'france' },
+    { name: 'Spain',         flag: '🇪🇸', slug: 'spain' },
+    { name: 'Italy',         flag: '🇮🇹', slug: 'italy' },
+    { name: 'Sweden',        flag: '🇸🇪', slug: 'sweden' },
+    { name: 'Norway',        flag: '🇳🇴', slug: 'norway' },
+    { name: 'Denmark',       flag: '🇩🇰', slug: 'denmark' },
+    { name: 'Finland',       flag: '🇫🇮', slug: 'finland' },
+    { name: 'UAE',           flag: '🇦🇪', slug: 'uae' },
+    { name: 'Qatar',         flag: '🇶🇦', slug: 'qatar' },
+    { name: 'Saudi Arabia',  flag: '🇸🇦', slug: 'saudi-arabia' },
+    { name: 'Turkey',        flag: '🇹🇷', slug: 'turkey' },
+    { name: 'Singapore',     flag: '🇸🇬', slug: 'singapore' },
+    { name: 'Malaysia',      flag: '🇲🇾', slug: 'malaysia' },
+    { name: 'Japan',         flag: '🇯🇵', slug: 'japan' },
+    { name: 'South Korea',   flag: '🇰🇷', slug: 'south-korea' }
+  ]; %>
+
+  <ul class="countries-grid">
+    <% countries.forEach(c => { %>
+      <li>
+        <div class="country-card">
+          <span class="flag" aria-hidden="true"><%= c.flag %></span>
+          <span class="name"><%= c.name %></span>
+        </div>
+      </li>
+    <% }) %>
+  </ul>
+</section>

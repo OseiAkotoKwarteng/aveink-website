@@ -1,0 +1,92 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <%- include('../partials/head') %>
+    <style>
+      table { width:100%; border-collapse: collapse; }
+      th, td { padding:.75rem; border-bottom: 1px solid #334155; vertical-align: top; }
+      th { text-align: left; color:#e2e8f0; }
+      tbody tr:hover { background:#0b1220; }
+      .muted { color:#94a3b8; }
+      .badge { display:inline-block; padding:.2rem .45rem; border:1px solid #334155; border-radius:.4rem; font-size:.8rem; }
+      .actions { display:flex; gap:.5rem; }
+      .filters { display:flex; gap:.5rem; align-items:flex-end; margin:.75rem 0 1rem; flex-wrap:wrap; }
+      .filters label { display:block; font-size:.85rem; color:#94a3b8; margin-bottom:.25rem; }
+      .filters .input { min-width: 12rem; }
+      /* make date inputs white for contrast */
+      input[type="date"] { background:#fff; color:#0b1220; }
+      input[type="date"]::-webkit-calendar-picker-indicator { filter: invert(1); }
+    </style>
+  </head>
+  <body>
+    <%- include('../partials/header') %>
+
+    <main class="container" style="padding:2rem 0">
+      <div class="hero-actions" style="display:flex; justify-content:flex-end; gap:.5rem;">
+        <a href="/admin" class="btn btn-primary">Home</a>
+        <form method="post" action="/auth/logout" style="margin:0">
+          <input type="hidden" name="_csrf" value="<%= csrfToken %>">
+          <button type="submit" class="btn btn-secondary">Log out</button>
+        </form>
+      </div>
+
+      <section class="panel">
+        <h2 class="section-title" style="margin:0 0 .75rem">Clients</h2>
+
+        <form class="filters" method="get" action="/admin/clients">
+          <div>
+            <label for="from">From</label>
+            <input class="input" id="from" name="from" type="date" value="<%= from %>">
+          </div>
+          <div>
+            <label for="to">To</label>
+            <input class="input" id="to" name="to" type="date" value="<%= to %>">
+          </div>
+          <div>
+            <button class="btn btn-primary" type="submit">Filter</button>
+            <a class="btn btn-secondary" href="/admin/clients">Reset</a>
+          </div>
+        </form>
+
+        <% if (!rows || rows.length === 0) { %>
+          <p class="muted">No clients found for the selected range.</p>
+        <% } else { %>
+          <div style="overflow:auto;">
+            <table>
+              <thead>
+                <tr>
+                  <th>Date</th>
+                  <th>Full name</th>
+                  <th>Email</th>
+                  <th>WhatsApp</th>
+                  <th>Phone</th>
+                  <th>City</th>
+                  <th>View</th>
+                </tr>
+              </thead>
+              <tbody>
+                <% rows.forEach(r => { %>
+                  <tr>
+                    <td><%= r.created_at || '' %></td>
+                    <td><%= r.full_name || '' %></td>
+                    <td><%= r.matched_email || '' %></td>
+                    <td><%= r.whatsapp || '' %></td>
+                    <td><%= r.phone || '' %></td>
+                    <td><%= r.city || '' %></td>
+                    <td>
+                      <a class="btn btn-primary" href="/admin/clients/<%= r.id %>">View</a>
+                    </td>
+                  </tr>
+                <% }) %>
+              </tbody>
+            </table>
+          </div>
+        <% } %>
+      </section>
+    </main>
+
+    <%- include('../partials/whatsapp') %>
+    <%- include('../partials/footer') %>
+    <script src="/js/main.js"></script>
+  </body>
+</html>

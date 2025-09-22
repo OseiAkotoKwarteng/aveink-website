@@ -1,0 +1,202 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <%- include('../partials/head') %>
+    <style>
+      .kv { width:100%; border-collapse:collapse; }
+      .kv th, .kv td { padding:.65rem .75rem; border-bottom:1px solid #334155; vertical-align:top; }
+      .kv th { width: 28%; text-align:left; color:#94a3b8; font-weight:600; }
+      .section-title small { font-size:.8rem; color:#94a3b8; font-weight:400; }
+      .chips { display:flex; gap:.4rem; flex-wrap:wrap; }
+      .chip { display:inline-block; border:1px solid #334155; padding:.15rem .5rem; border-radius:.5rem; font-size:.85rem; }
+      .files .row { display:flex; align-items:center; justify-content:space-between; padding:.6rem .75rem; border:1px solid #334155; border-radius:.6rem; margin-bottom:.5rem; }
+      .files .name { color:#e2e8f0; }
+      .muted { color:#94a3b8; }
+    </style>
+  </head>
+  <body>
+    <%- include('../partials/header') %>
+
+    <main class="container" style="padding:2rem 0">
+      <div class="hero-actions" style="display:flex; justify-content:flex-end; gap:.5rem;">
+        <a href="/admin/clients" class="btn btn-secondary">← Back to Clients</a>
+        <a href="/admin" class="btn btn-primary">Home</a>
+        <form method="post" action="/admin/logout" style="margin:0">
+          <input type="hidden" name="_csrf" value="<%= csrfToken %>">
+          <button class="btn btn-secondary" type="submit">Log out</button>
+        </form>
+      </div>
+
+      <!-- Header -->
+      <section class="panel" style="margin-top:1rem">
+        <h2 class="section-title" style="margin:0 0 .75rem">
+          Client Detail <small>(ID: <%= r.id %>)</small>
+        </h2>
+        <p class="muted" style="margin:0">Created: <%= r.created_at || '' %></p>
+      </section>
+
+      <!-- Basic info -->
+      <section class="panel" style="margin-top:1rem">
+        <h3 class="section-title" style="margin:0 0 .75rem">Profile</h3>
+        <table class="kv">
+          <tbody>
+            <tr><th>Full name</th><td><%= r.full_name || '' %></td></tr>
+            <tr><th>Email</th><td><%= r.matched_email || r.email_by_user_id || '' %></td></tr>
+            <tr><th>Date of birth</th><td><%= r.dob || '' %></td></tr>
+            <tr><th>Gender</th><td><%= r.gender || '' %></td></tr>
+            <tr><th>Marital status</th><td><%= r.marital_status || '' %></td></tr>
+            <tr><th>Dependents</th><td><%= (r.dependents ?? '') %></td></tr>
+            <tr><th>City</th><td><%= r.city || '' %></td></tr>
+            <tr><th>Address</th><td><%= r.address || '' %></td></tr>
+            <tr><th>WhatsApp</th><td><%= r.whatsapp || '' %></td></tr>
+            <tr><th>Phone</th><td><%= r.phone || '' %></td></tr>
+            <tr><th>Paid</th><td><%= Number(r.paid) === 1 ? 'Yes' : 'No' %></td></tr>
+          </tbody>
+        </table>
+      </section>
+
+      <!-- Education -->
+      <section class="panel" style="margin-top:1rem">
+        <h3 class="section-title" style="margin:0 0 .75rem">Education</h3>
+        <table class="kv">
+          <tbody>
+            <tr><th>Highest level</th><td><%= r.education_level || '' %></td></tr>
+            <tr><th>Field of study</th><td><%= r.field_of_study || '' %></td></tr>
+            <tr><th>Graduation year</th><td><%= r.graduation_year || '' %></td></tr>
+            <tr><th>Institution</th><td><%= r.institution || '' %></td></tr>
+            <tr><th>Institution country</th><td><%= r.institution_country || '' %></td></tr>
+          </tbody>
+        </table>
+      </section>
+
+      <!-- Employment -->
+      <section class="panel" style="margin-top:1rem">
+        <h3 class="section-title" style="margin:0 0 .75rem">Employment</h3>
+        <table class="kv">
+          <tbody>
+            <tr><th>Job title</th><td><%= r.job_title || '' %></td></tr>
+            <tr><th>Total experience (yrs)</th><td><%= r.years_experience || '' %></td></tr>
+            <tr><th>Industry</th><td><%= r.industry || '' %></td></tr>
+            <tr>
+              <th>Industries (multi)</th>
+              <td>
+                <div class="chips">
+                  <% (industries || []).forEach(ind => { %>
+                    <span class="chip"><%= ind %></span>
+                  <% }) %>
+                  <% if (!industries || industries.length === 0) { %>
+                    <span class="muted">—</span>
+                  <% } %>
+                </div>
+              </td>
+            </tr>
+            <tr><th>Job offer abroad</th><td><%= r.job_offer_abroad || '' %></td></tr>
+          </tbody>
+        </table>
+      </section>
+
+      <!-- Language & Travel -->
+      <section class="panel" style="margin-top:1rem">
+        <h3 class="section-title" style="margin:0 0 .75rem">Languages & Travel</h3>
+        <table class="kv">
+          <tbody>
+            <tr><th>English test</th><td><%= r.english_test || '' %></td></tr>
+            <tr><th>German test</th><td><%= r.german_test || '' %></td></tr>
+            <tr><th>French test</th><td><%= r.french_test || '' %></td></tr>
+            <tr><th>Applied for visa before</th><td><%= r.applied_visa_before || '' %></td></tr>
+            <tr><th>Visa refused</th><td><%= r.visa_refused || '' %></td></tr>
+            <tr><th>Relatives abroad</th><td><%= r.relatives_abroad || '' %></td></tr>
+            <tr><th>Studied/worked abroad</th><td><%= r.studied_or_worked_abroad || '' %></td></tr>
+            <tr><th>Traveled outside Ghana</th><td><%= r.traveled_outside_ghana || '' %></td></tr>
+            <tr><th>Travel purpose</th><td><%= r.travel_purpose || '' %></td></tr>
+            <tr><th>Travel duration</th><td><%= r.travel_duration || '' %></td></tr>
+            <tr><th>Travel year</th><td><%= r.travel_year || '' %></td></tr>
+          </tbody>
+        </table>
+      </section>
+
+      <!-- Financials -->
+      <section class="panel" style="margin-top:1rem">
+        <h3 class="section-title" style="margin:0 0 .75rem">Financials</h3>
+        <table class="kv">
+          <tbody>
+            <tr><th>Own assets</th><td><%= r.own_assets || '' %></td></tr>
+            <tr><th>Proof of funds</th><td><%= r.proof_of_funds || '' %></td></tr>
+          </tbody>
+        </table>
+      </section>
+
+      <!-- Services -->
+      <section class="panel" style="margin-top:1rem">
+        <h3 class="section-title" style="margin:0 0 .75rem">Services of Interest</h3>
+        <div class="chips">
+          <% (services || []).forEach(s => { %>
+            <span class="chip"><%= s %></span>
+          <% }) %>
+          <% if (!services || services.length === 0) { %>
+            <span class="muted">—</span>
+          <% } %>
+        </div>
+      </section>
+
+      <!-- Uploaded files -->
+      <section class="panel" style="margin-top:1rem">
+        <h3 class="section-title" style="margin:0 0 .75rem">Uploaded Files</h3>
+        <div class="files">
+          <% if (r.resume_path) { %>
+            <div class="row">
+              <div class="name">Resume</div>
+              <div class="actions">
+                <a class="btn btn-secondary" href="<%= r.resume_path %>" target="_blank" rel="noopener">View</a>
+              </div>
+            </div>
+          <% } %>
+
+          <% if (r.certificate_path) { %>
+            <div class="row">
+              <div class="name">Certificate</div>
+              <div class="actions">
+                <a class="btn btn-secondary" href="<%= r.certificate_path %>" target="_blank" rel="noopener">View</a>
+              </div>
+            </div>
+          <% } %>
+
+          <% if (r.passport_path) { %>
+            <div class="row">
+              <div class="name">Passport</div>
+              <div class="actions">
+                <a class="btn btn-secondary" href="<%= r.passport_path %>" target="_blank" rel="noopener">View</a>
+              </div>
+            </div>
+          <% } %>
+
+          <% if (typeof r.completed_assessment_path !== 'undefined' && r.completed_assessment_path) { %>
+            <div class="row">
+              <div class="name">Completed Assessment</div>
+              <div class="actions">
+                <a class="btn btn-secondary" href="<%= r.completed_assessment_path %>" target="_blank" rel="noopener">View</a>
+              </div>
+            </div>
+          <% } %>
+
+          <% if (typeof r.agreement_path !== 'undefined' && r.agreement_path) { %>
+            <div class="row">
+              <div class="name">Agreement</div>
+              <div class="actions">
+                <a class="btn btn-secondary" href="<%= r.agreement_path %>" target="_blank" rel="noopener">View</a>
+              </div>
+            </div>
+          <% } %>
+
+          <% if (!(r.resume_path || r.certificate_path || r.passport_path || r.completed_assessment_path || r.agreement_path)) { %>
+            <p class="muted">No files uploaded.</p>
+          <% } %>
+        </div>
+      </section>
+
+    </main>
+
+    <%- include('../partials/whatsapp') %>
+    <%- include('../partials/footer') %>
+  </body>
+</html>

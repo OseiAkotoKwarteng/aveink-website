@@ -1,0 +1,39 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <%- include('../partials/head') %>
+  </head>
+  <body>
+    <%- include('../partials/header') %>
+
+    <main class="container" style="padding:2rem 0">
+      <div class="hero-actions" style="display:flex; justify-content:flex-end; gap:.5rem;">
+        <a href="/portal" class="btn btn-primary">Home</a>
+        <form method="post" action="/auth/logout" style="margin:0">
+            <input type="hidden" name="_csrf" value="<%= csrfToken %>">
+            <button type="submit" class="btn btn-secondary">Log out</button>
+        </form>
+        </div>
+
+      <section class="panel" style="margin-top:1rem">
+        <h2 class="section-title">Agreement</h2>
+        <% if (filePath) { %>
+          <p class="muted">Your agreement contract is ready.</p>
+          <div class="hero-actions" style="gap:.5rem; margin-top:.75rem">
+            <!-- View in a new tab (served by /uploads static) -->
+            <a class="btn btn-primary" href="<%= filePath %>" target="_blank" rel="noopener">View</a>
+
+            <!-- Force download via server route -->
+            <a class="btn btn-secondary" href="/portal/agreement/download">Download</a>
+          </div>
+          <p style="margin-top:.75rem"><small>File: Agreement Contract</small></p>
+        <% } else { %>
+          <p class="muted">No agreement contract has been uploaded to your account yet.</p>
+        <% } %>
+      </section>
+    </main>
+
+    <%- include('../partials/whatsapp') %>
+    <%- include('../partials/footer') %>
+  </body>
+</html>

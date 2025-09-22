@@ -1,0 +1,399 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <%- include('partials/head') %>
+  </head>
+  <body>
+
+    <% if (typeof csrfToken === 'undefined') { var csrfToken = ''; } %>
+
+    
+    <%- include('partials/header') %>
+
+    <!-- NEW: page content with a visible logout button -->
+    <main class="container" style="padding:2rem 0">
+      <div class="hero-actions" style="display:flex; justify-content:flex-end;">
+        <form method="post" action="/auth/logout">
+          <input type="hidden" name="_csrf" value="<%= csrfToken %>">
+          <button type="submit" class="btn btn-secondary">Log out</button>
+        </form>
+      </div>
+
+      <!-- (your assessment content can go here) -->
+
+<section class="panel">
+  <h2 class="section-title" style="margin:0 0 .75rem">Assessment Form</h2>
+
+  <form id="assessment-form"
+        action="/assessment"
+        method="post"
+        enctype="multipart/form-data"
+        novalidate>
+    <input type="hidden" name="_csrf" value="<%= csrfToken %>"><!-- ready for later -->
+    <input type="hidden" name="paid" id="paid" value="0"><!-- set to 1 after payment -->
+
+
+    <!-- 1) Personal details -->
+    <div class="grid grid-2" style="gap:1rem">
+      <div>
+        <label>Full name</label>
+        <input class="input" name="full_name" type="text" placeholder="e.g., Kwame Mensah" required>
+      </div>
+
+      <div>
+        <label>Date of birth</label>
+        <input class="input" name="dob" type="date" required>
+      </div>
+
+      <div>
+        <label>Gender</label>
+        <div class="hero-actions" style="gap:.6rem">
+          <label><input type="radio" name="gender" value="Male"> Male</label>
+          <label><input type="radio" name="gender" value="Female"> Female</label>
+          <label><input type="radio" name="gender" value="Other"> Other</label>
+        </div>
+      </div>
+
+      <div>
+        <label>Marital status</label>
+        <select class="input" name="marital_status" required>
+          <option value="" hidden>Select…</option>
+          <option>Single</option>
+          <option>Married</option>
+          <option>Separated</option>
+          <option>Divorced</option>
+          <option>Widowed</option>
+        </select>
+      </div>
+
+      <div>
+        <label>Number of dependents</label>
+        <input class="input" name="dependents" type="number" min="0" step="1" value="0">
+      </div>
+
+      <div>
+        <label>Current city of residence</label>
+        <input class="input" name="city" type="text" placeholder="e.g., Accra">
+      </div>
+
+      <div style="grid-column:1/-1">
+        <label>Current address of residence</label>
+        <textarea class="input" name="address" placeholder="Street, area, house number" rows="3"></textarea>
+      </div>
+    </div>
+
+    <hr style="border-color:#ffffff; margin:1rem 0">
+
+    <!-- 2) Contact -->
+    <div class="grid grid-2" style="gap:1rem">
+      <div>
+        <label>WhatsApp number</label>
+        <input class="input" name="whatsapp" type="tel" placeholder="e.g., +233 55 123 4567">
+      </div>
+      <div>
+        <label>Phone number</label>
+        <input class="input" name="phone" type="tel" placeholder="e.g., +233 24 987 6543">
+      </div>
+    </div>
+
+    <hr style="border-color:#ffffff; margin:1rem 0">
+
+    <!-- 3) Education -->
+    <div class="grid grid-2" style="gap:1rem">
+      <div>
+        <label>Highest level of education completed</label>
+        <select class="input" name="education_level">
+          <option value="" hidden>Select…</option>
+          <option>High School</option>
+          <option>Diploma</option>
+          <option>Bachelor's</option>
+          <option>Master's</option>
+          <option>PhD</option>
+          <option>Other</option>
+        </select>
+      </div>
+      <div>
+        <label>Field of study</label>
+        <input class="input" name="field_of_study" type="text" placeholder="e.g., Computer Science">
+      </div>
+
+      <div>
+        <label>Year of graduation</label>
+        <input class="input" name="graduation_year" type="number" min="1950" max="2100" placeholder="e.g., 2022">
+      </div>
+      <div>
+        <label>Institution</label>
+        <input class="input" name="institution" type="text" placeholder="e.g., KNUST">
+      </div>
+      <div>
+        <label>Country of institution</label>
+        <input class="input" name="institution_country" type="text" placeholder="e.g., Ghana">
+      </div>
+    </div>
+
+    <hr style="border-color:#ffffff; margin:1rem 0">
+
+    <!-- 4) Employment -->
+    <div class="grid grid-2" style="gap:1rem">
+      <div>
+        <label>Current occupation / job title</label>
+        <input class="input" name="job_title" type="text" placeholder="e.g., Registered Nurse">
+      </div>
+      <div>
+        <label>Total years of full-time work experience</label>
+        <input class="input" name="years_experience" type="number" min="0" step="0.5" placeholder="e.g., 3.5">
+      </div>
+      <div>
+        <label>Industry / field</label>
+        <input class="input" name="industry" type="text" placeholder="e.g., Healthcare">
+      </div>
+
+      <div style="grid-column:1/-1">
+        <label>Do you work in any of these industries?</label>
+        <div class="hero-actions" style="flex-wrap:wrap; gap:.5rem">
+          <% ['Healthcare','IT','Engineering','Education','Finance','Hospitality','Construction','Agriculture','Logistics','Oil & Gas','Other'].forEach(ind => { %>
+            <label class="tag" style="background:#0b1220; color:#e2e8f0; border:1px solid #334155; padding:.4rem .6rem; border-radius:.6rem;">
+              <input type="checkbox" name="industries[]" value="<%= ind %>"> <%= ind %>
+            </label>
+          <% }) %>
+        </div>
+      </div>
+
+      <div>
+        <label>Do you have a valid job offer abroad?</label>
+        <div class="hero-actions" style="gap:.6rem">
+          <label><input type="radio" name="job_offer_abroad" value="Yes"> Yes</label>
+          <label><input type="radio" name="job_offer_abroad" value="No"> No</label>
+        </div>
+      </div>
+    </div>
+
+    <hr style="border-color:#ffffff; margin:1rem 0">
+
+    <!-- 5) Language tests -->
+    <div class="grid grid-3" style="gap:1rem">
+      <div>
+        <label>English language test taken?</label>
+        <div class="hero-actions" style="gap:.6rem">
+          <label><input type="radio" name="english_test" value="Yes"> Yes</label>
+          <label><input type="radio" name="english_test" value="No"> No</label>
+        </div>
+      </div>
+      <div>
+        <label>German language test taken?</label>
+        <div class="hero-actions" style="gap:.6rem">
+          <label><input type="radio" name="german_test" value="Yes"> Yes</label>
+          <label><input type="radio" name="german_test" value="No"> No</label>
+        </div>
+      </div>
+      <div>
+        <label>French language test taken?</label>
+        <div class="hero-actions" style="gap:.6rem">
+          <label><input type="radio" name="french_test" value="Yes"> Yes</label>
+          <label><input type="radio" name="french_test" value="No"> No</label>
+        </div>
+      </div>
+    </div>
+
+    <hr style="border-color:#ffffff; margin:1rem 0">
+
+    <!-- 6) Visa history / travel / relatives -->
+    <div class="grid grid-2" style="gap:1rem">
+      <div>
+        <label>Have you ever applied for a visa abroad before?</label>
+        <div class="hero-actions" style="gap:.6rem">
+          <label><input type="radio" name="applied_visa_before" value="Yes"> Yes</label>
+          <label><input type="radio" name="applied_visa_before" value="No"> No</label>
+        </div>
+      </div>
+
+      <div>
+        <label>Have you ever been refused a visa?</label>
+        <div class="hero-actions" style="gap:.6rem">
+          <label><input type="radio" name="visa_refused" value="Yes"> Yes</label>
+          <label><input type="radio" name="visa_refused" value="No"> No</label>
+        </div>
+      </div>
+
+      <div>
+        <label>Do you have relatives abroad?</label>
+        <div class="hero-actions" style="gap:.6rem">
+          <label><input type="radio" name="relatives_abroad" value="Yes"> Yes</label>
+          <label><input type="radio" name="relatives_abroad" value="No"> No</label>
+        </div>
+      </div>
+
+      <div>
+        <label>Have you studied or worked abroad before?</label>
+        <div class="hero-actions" style="gap:.6rem">
+          <label><input type="radio" name="studied_or_worked_abroad" value="Yes"> Yes</label>
+          <label><input type="radio" name="studied_or_worked_abroad" value="No"> No</label>
+        </div>
+      </div>
+
+      <div>
+        <label>Have you traveled outside Ghana before?</label>
+        <div class="hero-actions" style="gap:.6rem">
+          <label><input type="radio" name="traveled_outside_ghana" value="Yes"> Yes</label>
+          <label><input type="radio" name="traveled_outside_ghana" value="No"> No</label>
+        </div>
+      </div>
+
+      <div></div>
+
+      <div>
+        <label>If yes (travel): purpose</label>
+        <input class="input" name="travel_purpose" type="text" placeholder="e.g., Tourism / Study / Work">
+      </div>
+      <div>
+        <label>If yes (travel): how long</label>
+        <input class="input" name="travel_duration" type="text" placeholder="e.g., 3 months">
+      </div>
+      <div>
+        <label>If yes (travel): what year</label>
+        <input class="input" name="travel_year" type="number" min="1950" max="2100" placeholder="e.g., 2019">
+      </div>
+    </div>
+
+    <hr style="border-color:#ffffff; margin:1rem 0">
+
+    <!-- 7) Financials -->
+    <div class="grid grid-2" style="gap:1rem">
+      <div>
+        <label>Do you own properties / assets / investments?</label>
+        <div class="hero-actions" style="gap:.6rem">
+          <label><input type="radio" name="own_assets" value="Yes"> Yes</label>
+          <label><input type="radio" name="own_assets" value="No"> No</label>
+        </div>
+      </div>
+
+      <div>
+        <label>Prepared to show proof of funds required by embassies?</label>
+        <div class="hero-actions" style="gap:.6rem">
+          <label><input type="radio" name="proof_of_funds" value="Yes"> Yes</label>
+          <label><input type="radio" name="proof_of_funds" value="No"> No</label>
+        </div>
+      </div>
+    </div>
+
+    <hr style="border-color:#ffffff; margin:1rem 0">
+
+    <!-- 8) Services of interest -->
+    <div>
+      <label>What services are you interested in?</label>
+      <div class="hero-actions" style="flex-wrap:wrap; gap:.5rem">
+        <% [
+          ['Migration & Residency','migration_residency'],
+          ['Work Abroad','work_abroad'],
+          ['Study Abroad','study_abroad'],
+          ['Travel & Tourism','travel_tourism'],
+          ['Supporting Services','supporting_services']
+        ].forEach(([label,val]) => { %>
+          <label class="tag" style="background:#0b1220; color:#e2e8f0; border:1px solid #334155; padding:.4rem .6rem; border-radius:.6rem;">
+            <input type="checkbox" name="services[]" value="<%= val %>"> <%= label %>
+          </label>
+        <% }) %>
+      </div>
+    </div>
+
+    <hr style="border-color:#ffffff; margin:1rem 0">
+
+    <!-- 9) Uploads -->
+    <div class="grid grid-3" style="gap:1rem">
+      <div>
+        <label>Upload your resume (PDF/DOC)</label>
+        <input class="input" name="resume" type="file" accept=".pdf,.doc,.docx">
+      </div>
+      <div>
+        <label>Upload highest educational certificate</label>
+        <input class="input" name="certificate" type="file" accept=".pdf,.jpg,.jpeg,.png">
+      </div>
+      <div>
+        <label>Upload passport</label>
+        <input class="input" name="passport" type="file" accept=".pdf,.jpg,.jpeg,.png">
+      </div>
+    </div>
+
+    <hr style="border-color:#ffffff; margin:1rem 0">
+
+    <!-- 10) Health & legal -->
+    <div class="grid grid-2" style="gap:1rem">
+      <div>
+        <label>Do you have any chronic medical conditions?</label>
+        <div class="hero-actions" style="gap:.6rem">
+          <label><input type="radio" name="chronic_conditions" value="Yes"> Yes</label>
+          <label><input type="radio" name="chronic_conditions" value="No"> No</label>
+        </div>
+      </div>
+      <div>
+        <label>If yes (medical): details</label>
+        <textarea class="input" name="chronic_details" rows="3" placeholder="Optional details"></textarea>
+      </div>
+
+      <div>
+        <label>Have you ever been convicted of a crime?</label>
+        <div class="hero-actions" style="gap:.6rem">
+          <label><input type="radio" name="crime_conviction" value="Yes"> Yes</label>
+          <label><input type="radio" name="crime_conviction" value="No"> No</label>
+        </div>
+      </div>
+      <div>
+        <label>If yes (crime): details</label>
+        <textarea class="input" name="crime_details" rows="3" placeholder="Optional details"></textarea>
+      </div>
+    </div>
+
+    <div class="hero-actions" style="margin-top:1rem">
+
+      <% if (!canSubmit) { %>
+  <div class="hero-actions" style="margin-bottom:1rem">
+    <a class="btn btn-primary" href="/pay/start">Pay GH₵ <%= price %> to unlock form</a>
+  </div>
+<% } %>
+
+      <button class="btn btn-primary" type="submit" <%= canSubmit ? "" : "disabled" %>>
+  Submit Assessment
+</button>
+
+      <button class="btn btn-secondary" type="reset">Reset</button>
+    </div>
+  </form>
+</section>
+
+
+    </main>
+    
+    <%- include('partials/whatsapp') %>
+    <%- include('partials/footer') %>
+
+    <!-- Hidden logout form (uses CSRF) -->
+<form id="idle-logout-form" method="post" action="/auth/logout" style="display:none;">
+  <input type="hidden" name="_csrf" value="<%= csrfToken %>">
+</form>
+
+<script>
+  (function () {
+    const LIMIT = 30 * 60 * 1000; // 30 minutes
+    let timer;
+
+    function resetTimer() {
+      clearTimeout(timer);
+      timer = setTimeout(() => {
+        // submit POST /auth/logout (clears session immediately)
+        const form = document.getElementById('idle-logout-form');
+        if (form) form.submit();
+      }, LIMIT);
+    }
+
+    // Reset on common interactions
+    ['mousemove','mousedown','keydown','touchstart','scroll','visibilitychange'].forEach(evt => {
+      document.addEventListener(evt, resetTimer, { passive: true });
+    });
+
+    resetTimer();
+  })();
+</script>
+
+<script src="/js/main.js"></script>
+  </body>
+</html>

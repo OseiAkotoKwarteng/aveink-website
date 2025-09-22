@@ -1,0 +1,21 @@
+<!doctype html><html lang="en"><head>
+  <%- include('../partials/head') %><title>Login • AveInk</title>
+</head><body>
+  <%- include('../partials/header') %>
+  <main class="container" style="padding:2rem 0">
+    <div class="panel">
+      <h2>Login</h2>
+      <% if (errors.length) { %><p class="muted"><%= errors[0].msg %></p><% } %>
+      <form method="post" action="/auth/login">
+        <input type="hidden" name="_csrf" value="<%= csrfToken %>">
+        <div><input class="input" name="email" type="email" placeholder="Email" value="<%= values.email||'' %>" required></div>
+        <div><input class="input" name="password" type="password" placeholder="Password" required></div>
+        <div class="hero-actions">
+          <button class="btn btn-primary" type="submit">Login</button>
+          <a class="btn btn-secondary" href="/auth/forgot">Forgot password</a>
+        </div>
+      </form>
+    </div>
+  </main>
+  <%- include('../partials/footer') %>
+</body></html>

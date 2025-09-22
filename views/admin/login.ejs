@@ -1,0 +1,37 @@
+<!doctype html>
+<html lang="en">
+  <head><%- include('../partials/head') %></head>
+  <body>
+    <%- include('../partials/header') %>
+
+    <main class="container" style="padding:2rem 0">
+      <section class="panel" style="max-width:480px; margin:0 auto;">
+        <h2 class="section-title">Admin Login</h2>
+
+        <% if (errors && errors.length) { %>
+          <div class="alert alert-danger" style="margin-bottom:1rem;">
+            <% errors.forEach(e => { %><div><%= e.msg %></div><% }) %>
+          </div>
+        <% } %>
+
+        <form method="post" action="/admin/login" novalidate>
+          <input type="hidden" name="_csrf" value="<%= csrfToken %>">
+
+          <div class="form-group" style="margin-bottom:.75rem">
+            <label>Email</label>
+            <input class="input" type="email" name="email" value="<%= (values && values.email) || '' %>" required>
+          </div>
+
+          <div class="form-group" style="margin-bottom:1rem">
+            <label>Password</label>
+            <input class="input" type="password" name="password" required>
+          </div>
+
+          <button class="btn btn-primary" type="submit">Login</button>
+        </form>
+      </section>
+    </main>
+
+    <%- include('../partials/footer') %>
+  </body>
+</html>

@@ -1,0 +1,75 @@
+<!doctype html>
+<html lang="en">
+  <head><%- include('../partials/head') %></head>
+  <body>
+    <%- include('../partials/header') %>
+
+    <main class="container" style="padding:2rem 0">
+      <section class="panel">
+        <h2 class="section-title">Admin Dashboard</h2>
+        <p class="muted">Signed in as <strong><%= adminEmail %></strong></p>
+
+        <form method="post" action="/admin/logout" style="margin-top:1rem;">
+          <input type="hidden" name="_csrf" value="<%= csrfToken %>">
+          <button class="btn btn-secondary" type="submit">Log out</button>
+        </form>
+      </section>
+
+      <section class="grid grid-3" style="gap:1rem">
+        <!-- Consultations -->
+        <article class="card">
+          <div class="icon" aria-hidden="true">💬</div>
+          <h3>Consultations</h3>
+          <p class="muted">View and manage booked consultations.</p>
+          <div class="hero-actions">
+            <a class="btn btn-primary" href="/admin/consultations">Open</a>
+          </div>
+        </article>
+
+        <!-- Callbacks -->
+        <article class="card">
+          <div class="icon" aria-hidden="true">📞</div>
+          <h3>Callbacks</h3>
+          <p class="muted">Track and schedule client callbacks.</p>
+          <div class="hero-actions">
+            <a class="btn btn-primary" href="/admin/callbacks">Open</a>
+          </div>
+        </article>
+
+        <!-- Email Subscribers -->
+        <article class="card">
+          <div class="icon" aria-hidden="true">📧</div>
+          <h3>Email Subscribers</h3>
+          <p class="muted">Manage newsletter/email list.</p>
+          <div class="hero-actions">
+            <a class="btn btn-primary" href="/admin/subscribers">Open</a>
+          </div>
+        </article>
+
+        <!-- Clients -->
+        <article class="card">
+          <div class="icon" aria-hidden="true">👥</div>
+          <h3>Clients</h3>
+          <p class="muted">View client profiles and status.</p>
+          <div class="hero-actions">
+            <a class="btn btn-primary" href="/admin/clients">Open</a>
+          </div>
+        </article>
+
+        <!-- Requests -->
+        <article class="card">
+          <div class="icon" aria-hidden="true">📝</div>
+          <h3>Requests</h3>
+          <p class="muted">Review and respond to client requests.</p>
+          <div class="hero-actions">
+            <a class="btn btn-primary" href="/admin/requests">Open</a>
+          </div>
+        </article>
+      </section>
+      
+    </main>
+
+    <%- include('../partials/whatsapp') %>
+    <%- include('../partials/footer') %>
+  </body>
+</html>

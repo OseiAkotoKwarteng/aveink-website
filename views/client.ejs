@@ -1,0 +1,39 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <%- include('partials/head') %>
+  </head>
+  <body>
+    <%- include('partials/header') %>
+
+    <main class="container" style="padding:2.5rem 0">
+  <section class="grid grid-2">
+    <!-- Left: Assessment -->
+    <article class="card">
+      <div class="icon" aria-hidden="true">📝</div>
+      <h3>Assessment</h3>
+      <p class="muted">Start your free eligibility assessment to get tailored next steps.</p>
+      <div class="hero-actions">
+        <a href="/auth/register" class="btn btn-primary">Start Assessment</a>
+        <a href="/#process" class="btn btn-secondary">How it works</a>
+      </div>
+    </article>
+
+    <!-- Right: Client Portal -->
+    <article class="card">
+      <div class="icon" aria-hidden="true">🔐</div>
+      <h3>Client Portal</h3>
+      <p class="muted">Log in to manage applications, documents, and updates.</p>
+      <div class="hero-actions">
+        <a href="/portal/login" class="btn btn-primary">Login</a>
+        <!--<a href="/auth/register" class="btn btn-secondary">Create account</a>-->
+      </div>
+    </article>
+  </section>
+</main>
+
+
+    <%- include('partials/footer') %>
+    <script src="/js/main.js"></script>
+  </body>
+</html>

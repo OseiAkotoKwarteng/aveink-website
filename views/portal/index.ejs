@@ -1,0 +1,98 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <%- include('../partials/head') %>
+  </head>
+  <body>
+    <%- include('../partials/header') %>
+
+    <main class="container" style="padding:2rem 0">
+      <section class="panel">
+      <h2>Welcome to the Client Portal</h2>
+      <p class="muted">Hi <strong><%= user.name %></strong> — this is your client's dashboard.</p>
+
+      <!--<div class="hero-actions" style="margin:1rem 0">
+        <a class="btn btn-secondary" href="/api/assessment" target="_blank">My Assessment Submissions (JSON)</a>
+      </div>-->
+
+      <form method="post" action="/auth/logout" style="margin-top:1rem">
+        <input type="hidden" name="_csrf" value="<%= csrfToken %>">
+        <button type="submit" class="btn btn-outline">Log out</button>
+      </form>
+      </section>
+
+     
+
+       <section class="grid grid-3" style="gap:1rem">
+        <!-- View Completed Assessment -->
+        <article class="card">
+          <div class="icon" aria-hidden="true">📄</div>
+          <h3>View Completed Assessment</h3>
+          <p class="muted">See your submitted assessment details.</p>
+          <div class="hero-actions">
+            <!-- Opens current data (JSON) in a new tab. Replace with a pretty page later if you like. -->
+            <a class="btn btn-primary" href="/portal/completed" target="_blank">View</a>
+          </div>
+        </article>
+
+         <!-- View Policies -->
+        <article class="card">
+          <div class="icon" aria-hidden="true">✍️</div>
+          <h3>View and Sign Agreement</h3>
+          <p class="muted">Read and sign our terms of agreement</p>
+          <div class="hero-actions">
+            <!-- Opens current data (JSON) in a new tab. Replace with a pretty page later if you like. -->
+            <a class="btn btn-primary" href="/portal/agreement" target="_blank">Sign</a>
+          </div>
+        </article>
+
+        <!-- Make Payments -->
+        <article class="card">
+          <div class="icon" aria-hidden="true">💳</div>
+          <h3>Make Payments</h3>
+          <p class="muted">Pay for services or outstanding fees.</p>
+          <div class="hero-actions">
+            <a class="btn btn-primary" href="/portal/payments">Pay Now</a>
+          </div>
+        </article>
+
+        <!-- To-Do -->
+        <article class="card">
+          <div class="icon" aria-hidden="true">✅</div>
+          <h3>Documents</h3>
+          <p class="muted">Upload your documents here</p>
+          <div class="hero-actions">
+            <!-- This route will 404 until you add it. Keep as a placeholder nav link for now. -->
+            <a class="btn btn-primary" href="/portal/todo">Open</a>
+          </div>
+        </article>
+
+        <!-- Requests -->
+        <article class="card">
+          <div class="icon" aria-hidden="true">📨</div>
+          <h3>Requests</h3>
+          <p class="muted">This is your to-do list.</p>
+          <div class="hero-actions">
+            <!-- This route will 404 until you add it. Keep as a placeholder nav link for now. -->
+            <a class="btn btn-primary" href="/portal/requests">Open</a>
+          </div>
+        </article>
+
+        <!-- Profile -->
+        <article class="card">
+          <div class="icon" aria-hidden="true">👤</div>
+          <h3>Profile</h3>
+          <p class="muted">Update or add your information</p>
+          <div class="hero-actions">
+            <!-- This route will 404 until you add it. Keep as a placeholder nav link for now. -->
+            <a class="btn btn-primary" href="/portal/profile">Open</a>
+          </div>
+        </article>
+      </section>
+    </main>
+
+    <%- include('../partials/whatsapp') %>
+    <%- include('../partials/footer') %>
+    <script src="/js/main.js"></script>
+  </body>
+</html>

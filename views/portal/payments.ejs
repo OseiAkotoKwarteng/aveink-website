@@ -1,0 +1,115 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <%- include('../partials/head') %>
+    <style>
+      table.payments { width:100%; border-collapse:collapse; }
+      table.payments th, table.payments td { padding:.6rem .7rem; border-bottom:1px solid #334155; }
+      table.payments tbody tr:hover { background:#ffffff; }
+      .badge { display:inline-block; padding:.15rem .5rem; border-radius:.4rem; font-size:.85rem; border:1px solid #334155; }
+    </style>
+  </head>
+  <body>
+    <%- include('../partials/header') %>
+
+    <main class="container" style="padding:2rem 0">
+      <section class="panel">
+        <h2 class="section-title" style="margin-bottom:.25rem;">Payment Requests</h2>
+        <p class="muted">Any payments your advisor has requested will show here.</p>
+        <div class="hero-actions" style="margin-top:.75rem">
+          <a class="btn btn-secondary" href="/portal">Back to dashboard</a>
+        </div>
+      </section>
+
+      <% if (!items || items.length === 0) { %>
+        <p class="muted" style="margin-top:1rem;">No payment requests yet.</p>
+      <% } else { %>
+        <section class="card" style="margin-top:1rem;">
+          <div style="overflow:auto;">
+            <table class="payments">
+              <thead>
+                <tr>
+                  <th style="text-align:left;">Requested</th>
+                  <th style="text-align:left;">Notes</th>
+                  <th style="text-align:left;">Status</th>
+                  <th style="text-align:left;">Action</th>
+                </tr>
+              </thead>
+              <tbody>
+                <% items.forEach(it => { %>
+                  <tr>
+                    <td>
+                      <%= (it.created_at || it.assessment_created_at || '') %>
+                    </td>
+                    <td>
+                      <%= it.notes && it.notes.length ? it.notes : '—' %>
+                    </td>
+                    <td>
+                      <span class="badge"><%= it.status || 'open' %></span>
+                    </td>
+                    <td>
+                      <% if (it.link) { %>
+                        <div class="hero-actions" style="gap:.5rem">
+  <button
+    class="btn btn-primary copy-paylink"
+    type="button"
+    data-link="<%= it.link %>">
+    Copy Payment Link
+  </button>
+</div>
+
+                      <% } else { %>
+                        <span class="muted">No link</span>
+                      <% } %>
+                    </td>
+                  </tr>
+                <% }) %>
+              </tbody>
+            </table>
+          </div>
+        </section>
+      <% } %>
+    </main>
+
+    <%- include('../partials/whatsapp') %>
+    <%- include('../partials/footer') %>
+
+    <script>
+  (function () {
+    function copyText(text) {
+      if (navigator.clipboard && window.isSecureContext) {
+        return navigator.clipboard.writeText(text);
+      }
+      // Fallback for older browsers
+      const ta = document.createElement('textarea');
+      ta.value = text;
+      ta.setAttribute('readonly', '');
+      ta.style.position = 'absolute';
+      ta.style.left = '-9999px';
+      document.body.appendChild(ta);
+      ta.select();
+      try { document.execCommand('copy'); } finally { document.body.removeChild(ta); }
+      return Promise.resolve();
+    }
+
+    document.querySelectorAll('.copy-paylink').forEach(btn => {
+      btn.addEventListener('click', () => {
+        const link = btn.dataset.link || '';
+        copyText(link).then(() => {
+          const original = btn.textContent;
+          btn.textContent = 'Copied!';
+          btn.disabled = true;
+          setTimeout(() => {
+            btn.textContent = original;
+            btn.disabled = false;
+          }, 1500);
+        }).catch(() => {
+          alert('Could not copy link.');
+        });
+      });
+    });
+  })();
+</script>
+
+  </body>
+</html>

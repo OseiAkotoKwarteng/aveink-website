@@ -1,0 +1,53 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <%- include('../partials/head') %>
+  </head>
+  <body>
+    <%- include('../partials/header') %>
+
+    <main class="container" style="padding:2rem 0">
+        <div class="hero-actions" style="display:flex; justify-content:flex-end; gap:.5rem;">
+        <a href="/portal" class="btn btn-primary">Home</a>
+        <!-- If you prefer the client portal as home, use href="/client" instead -->
+        <form method="post" action="/auth/logout" style="margin:0">
+            <input type="hidden" name="_csrf" value="<%= csrfToken %>">
+            <button type="submit" class="btn btn-secondary">Log out</button>
+        </form>
+        </div>
+
+      <section class="panel">
+        <h2 class="section-title">Documents</h2>
+        <p class="muted">Upload your documents here</p>
+      </section>
+
+      <section class="card" style="border:1px solid #334155;">
+        <div class="icon" aria-hidden="true">✅</div>
+        <h3>Upload Documents</h3>
+        <p class="muted">Choose one or more files and add a note if needed.</p>
+
+        <!-- Placeholder form (no server handler yet) -->
+        <form method="post" action="/portal/todo" enctype="multipart/form-data" novalidate>
+
+          <input type="hidden" name="_csrf" value="<%= csrfToken %>">
+
+          <label>Document title (optional)</label>
+          <input class="input" type="text" name="title" placeholder="e.g., Passport biodata page">
+
+          <label style="margin-top:.5rem;">Choose file(s)</label>
+          <input class="input" type="file" name="files" multiple accept=".pdf,.jpg,.jpeg,.png,.doc,.docx">
+
+          <label style="margin-top:.5rem;">Notes (optional)</label>
+          <textarea class="input" name="notes" rows="3" placeholder="Anything we should know about this upload?"></textarea>
+
+          <div class="hero-actions" style="margin-top:1rem">
+            <button class="btn btn-primary" type="submit">Upload</button>
+          </div>
+        </form>
+      </section>
+    </main>
+
+    <%- include('../partials/whatsapp') %>
+    <%- include('../partials/footer') %>
+  </body>
+</html>

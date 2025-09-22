@@ -1,0 +1,113 @@
+<!doctype html>
+<html lang="en">
+  <head><%- include('../partials/head') %></head>
+  <body>
+    <%- include('../partials/header') %>
+
+    <main class="container" style="padding:2rem 0">
+
+        <div class="hero-actions" style="display:flex; justify-content:flex-end; gap:.5rem;">
+        <a href="/portal" class="btn btn-primary">Home</a>
+        <!-- If you prefer the client portal as home, use href="/client" instead -->
+        <form method="post" action="/auth/logout" style="margin:0">
+            <input type="hidden" name="_csrf" value="<%= csrfToken %>">
+            <button type="submit" class="btn btn-secondary">Log out</button>
+        </form>
+        </div>
+
+
+      <section class="panel">
+        <h2 class="section-title" style="margin-bottom:.5rem">Requests</h2>
+        <p class="muted" style="margin-top:0">Tasks and information requested by AveInk.</p>
+      </section>
+
+      <% if (!items || items.length === 0) { %>
+        <p class="muted">You have no requests at the moment.</p>
+      <% } else { %>
+        <section class="grid grid-1" style="gap:1rem">
+          <% items.forEach((it) => { %>
+            <article class="card" style="border:1px solid #334155">
+              <div class="hero-actions" style="justify-content:space-between; align-items:flex-start">
+                <div>
+                  <h3 style="margin:.25rem 0"><%= it.title || '(No title)' %></h3>
+                  <p class="muted" style="margin:0"><%= it.message || '' %></p>
+
+                  <ul style="list-style:none; padding:0; margin:.75rem 0 0 0; display:flex; flex-wrap:wrap; gap:.75rem">
+                    <li><strong>Type:</strong> <%= it.type %></li>
+                    <% if (it.allowed_types && it.allowed_types.length) { %>
+                      <li><strong>Allowed files:</strong> <%= it.allowed_types.join(', ').toUpperCase() %></li>
+                    <% } %>
+                    <% if (it.due_date) { %>
+                      <li><strong>Due:</strong> <%= it.due_date %></li>
+                    <% } %>
+                    <li><strong>Created:</strong> <%= (it.created_at || '').slice(0, 19).replace('T',' ') %></li>
+                  </ul>
+                </div>
+
+                <div style="text-align:right">
+                  <span class="status-pill <%= it.status === 'resolved' ? 'ok' : 'open' %>">
+                    <%= it.status === 'resolved' ? 'Resolved' : 'Open' %>
+                  </span>
+
+                  <form method="post" action="/portal/requests/update" style="margin-top:.75rem">
+                    <input type="hidden" name="_csrf" value="<%= csrfToken %>">
+                    <input type="hidden" name="assessment_id" value="<%= it.assessment_id %>">
+                    <input type="hidden" name="request_id" value="<%= it.id %>">
+                    <% if (it.status === 'resolved') { %>
+                      <input type="hidden" name="status" value="open">
+                      <button class="btn btn-secondary" type="submit">Mark as Not Done</button>
+                    <% } else { %>
+                      <input type="hidden" name="status" value="resolved">
+                      <button class="btn btn-primary" type="submit">Mark as Done</button>
+                    <% } %>
+                  </form>
+                </div>
+              </div>
+            </article>
+          <% }) %>
+        </section>
+      <% } %>
+    </main>
+
+    <style>
+      .status-pill{
+        display:inline-block;
+        padding:.25rem .5rem;
+        border-radius:.5rem;
+        font-size:.85rem;
+        font-weight:600;
+      }
+      .status-pill.ok{  background:#16a34a; color:#fff; }
+      .status-pill.open{background:#475569; color:#fff; }
+    </style>
+
+    <!-- Tiny toast (optional feedback) -->
+    <div id="toast" class="toast" role="status" aria-live="polite" aria-atomic="true"></div>
+    <style>
+      .toast { position: fixed; top: 1rem; right: 1rem; padding: .75rem 1rem; border-radius: .6rem; color: #fff; box-shadow: 0 10px 25px rgba(0,0,0,.35); opacity: 0; transform: translateY(-8px); pointer-events: none; transition: opacity .25s ease, transform .25s ease; z-index: 9999; font-weight: 600; }
+      .toast.show { opacity: 1; transform: translateY(0); }
+      .toast.toast--success { background: #16a34a; }
+      .toast.toast--error   { background: #b91c1c; }
+    </style>
+    <script>
+      (function () {
+        const p = new URLSearchParams(location.search);
+        const el = document.getElementById('toast');
+        if (p.get('saved') === '1') {
+          el.textContent = 'Request status updated.'; el.className = 'toast toast--success show';
+          setTimeout(()=> el.classList.remove('show'), 3000);
+          p.delete('saved');
+          history.replaceState(null,'', location.pathname + (p.toString()?('?'+p.toString()):'')); 
+        } else if (p.has('error')) {
+          el.textContent = 'Could not update request.'; el.className = 'toast toast--error show';
+          setTimeout(()=> el.classList.remove('show'), 3000);
+          p.delete('error');
+          history.replaceState(null,'', location.pathname + (p.toString()?('?'+p.toString()):'')); 
+        }
+      })();
+    </script>
+
+    <%- include('../partials/whatsapp') %>
+    <%- include('../partials/footer') %>
+  </body>
+</html>

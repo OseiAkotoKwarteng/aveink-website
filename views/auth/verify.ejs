@@ -1,0 +1,24 @@
+<!doctype html><html lang="en"><head>
+  <%- include('../partials/head') %><title>Answer security questions • AveInk</title>
+</head><body>
+  <%- include('../partials/header') %>
+  <main class="container" style="padding:2rem 0">
+    <div class="panel">
+      <h2>Answer your security questions</h2>
+      <% if (errors.length) { %><p class="muted"><%= errors[0].msg %></p><% } %>
+      <form method="post" action="/auth/verify">
+        <input type="hidden" name="_csrf" value="<%= csrfToken %>">
+        <% questions.forEach(q => { %>
+          <div>
+            <label class="muted"><%= q.question %></label>
+            <input class="input" name="a_<%= q.id %>" placeholder="Your answer" required>
+          </div>
+        <% }) %>
+        <div class="hero-actions">
+          <button class="btn btn-primary" type="submit">Verify</button>
+        </div>
+      </form>
+    </div>
+  </main>
+  <%- include('../partials/footer') %>
+</body></html>
